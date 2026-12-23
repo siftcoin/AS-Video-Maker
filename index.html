@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AS Video Maker</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f6fb;margin:0;padding:16px;color:#17203a}
+.card{max-width:560px;margin:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px #0001}
+h1{font-size:24px;margin:0 0 4px}.sub{color:#667}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd;border-radius:12px;font-size:16px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#1463ff;color:#fff;font-size:17px;font-weight:800;margin-top:16px}
+button:disabled{background:#9db9ea}.alt{background:#eef3ff;color:#1463ff}
+video{width:100%;border-radius:14px;background:#000;margin-top:14px;display:none}
+#status{margin-top:12px;color:#445;white-space:pre-wrap}small{color:#778}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>AS Video AI Maker</h1>
+<div class="sub">Make short videos with AI</div>
+
+<label>API Key OpenRouter</label>
+<input id="key" type="password" placeholder="sk-or-v1-...">
+<small>Ambil di openrouter.ai/keys. Tersimpan hanya di browser ini.</small>
+
+<label>Model AI</label>
+<select id="model"></select>
+<small id="modelInfo"></small>
+
+<label>Ide video (bahasa Inggris)</label>
+<textarea id="idea" rows="3">orange cat sleeping by a window while rain falls outside</textarea>
+
+<label>Gaya kamera</label>
+<select id="style">
+<option value="slow cinematic camera movement, photorealistic, natural light, no text, no watermark, no logo">Sinematik realistis</option>
+<option value="static tripod shot, photorealistic, natural light, no text, no watermark, no logo">Diam / tripod</option>
+<option value="aerial drone shot, photorealistic, golden hour, no text, no watermark, no logo">Drone</option>
+<option value="close-up macro shot, shallow depth of field, photorealistic, no text, no watermark, no logo">Close-up</option>
+</select>
+
+<div class="row">
+<div><label>Durasi (detik)</label><select id="duration"></select></div>
+<div><label>Rasio</label><select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+</div>
+
+<label>Kategori Adobe Stock</label>
+<select id="category">
+<option>Animals</option><option>Business</option><option>Food</option>
+<option>Landscape</option><option>Lifestyle</option><option>Nature</option>
+<option>People</option><option>Technology</option><option>Travel</option>
+</select>
+
+<button id="go">Generate Video</button>
+<div id="status"></div>
+<video id="preview" controls playsinline></video>
+
+<label>Judul (Inggris)</label>
+<input id="title">
+<label>Kata kunci</label>
+<textarea id="keywords" rows="3"></textarea>
+<label><input type="checkbox" checked disabled style="width:auto"> Created using generative AI tools</label>
+<label><input id="fictional" type="checkbox" style="width:auto"> People and Property are fictional</label>
+
+<button class="alt" id="dlVideo">Download Video</button>
+<button class="alt" id="dlCsv">Download CSV Keterangan</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MODELS=[
+ {id:"google/veo-3.1-lite",name:"Veo 3.1 Lite — termurah, buat produksi",price:0.05,durations:[4,6,8]},
+ {id:"google/veo-3.1-fast",name:"Veo 3.1 Fast — seimbang",price:0.10,durations:[4,6,8]},
+ {id:"bytedance/seedance-2.6-flash",name:"Seedance 2.6 Flash — terbaru",price:0.1015,durations:[5,10,15]},
+ {id:"google/veo-3.1",name:"Veo 3.1 — kualitas final",price:0.20,durations:[4,6,8]},
+ {id:"bytedance/seedance-2.6",name:"Seedance 2.6 — terbaru, premium",price:0.2527,durations:[5,10,15]}
+];
+let blobUrl="",filename="";
+
+$("model").innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m.name}</option>`).join("");
+function syncModel(){
+ const m=MODELS[$("model").value];
+ $("duration").innerHTML=m.durations.map(d=>`<option>${d}</option>`).join("");
+ $("modelInfo").textContent=m.id+" · 1080p tanpa suara · sekitar $"+m.price+"/detik";
+}
+$("model").onchange=syncModel; syncModel();
+
+$("key").value=localStorage.getItem("or_key")||"";
+$("key").onchange=()=>localStorage.setItem("or_key",$("key").value.trim());
+
+function makeMeta(){
+ const words=[...new Set($("idea").value.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(/\s+/).filter(w=>w.length>2))];
+ $("title").value=$("idea").value.trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,180);
+ $("keywords").value=[...words,"stock video","background","cinematic","photorealistic","ai generated","footage","scene","motion"].slice(0,35).join(", ");
+}
+$("idea").oninput=makeMeta; makeMeta();
+
+$("go").onclick=async()=>{
+ const key=$("key").value.trim(), m=MODELS[$("model").value], dur=Number($("duration").value);
+ if(!key) return alert("Isi API key OpenRouter dulu");
+ if(!confirm(`Generate ${dur} detik pakai ${m.name}, biaya sekitar $${(dur*m.price).toFixed(2)}. Lanjut?`)) return;
+ $("go").disabled=true; $("status").textContent="Mengirim ke OpenRouter...";
+ const H={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
+ try{
+  let r=await fetch("https://openrouter.ai/api/v1/videos",{
+   method:"POST",headers:H,
+   body:JSON.stringify({
+    model:m.id,
+    prompt:$("idea").value.trim()+", "+$("style").value,
+    duration:dur,resolution:"1080p",
+    aspect_ratio:$("ratio").value,generate_audio:false
+   })});
+  let job=await r.json();
+  if(!r.ok) throw new Error(JSON.stringify(job));
+  while(true){
+   await new Promise(s=>setTimeout(s,10000));
+   let s=await fetch(job.polling_url,{headers:H});
+   let st=await s.json();
+   $("status").textContent="Status: "+st.status+" (biasanya 1-3 menit)";
+   if(st.status==="completed"){job=st;break}
+   if(["failed","cancelled","expired"].includes(st.status))
+    throw new Error(JSON.stringify(st.error||st));
+  }
+  let c=await fetch(`https://openrouter.ai/api/v1/videos/${job.id}/content?index=0`,{headers:H});
+  if(!c.ok) throw new Error("Download hasil gagal: "+c.status);
+  blobUrl=URL.createObjectURL(await c.blob());
+  filename="ai-video-"+Date.now()+".mp4";
+  $("preview").src=blobUrl; $("preview").style.display="block";
+  makeMeta();
+  $("status").textContent="Selesai. Biaya asli: $"+(job.usage?.cost??"?")+". Cek videonya, kalau bagus download video + CSV.";
+ }catch(e){$("status").textContent="Error: "+e.message}
+ $("go").disabled=false;
+};
+
+$("dlVideo").onclick=()=>{
+ if(!blobUrl) return alert("Generate dulu");
+ const a=document.createElement("a");
+ a.href=blobUrl; a.download=filename; a.click();
+};
+$("dlCsv").onclick=()=>{
+ if(!filename) filename="ai-video-"+Date.now()+".mp4";
+ const esc=v=>'"'+v.replaceAll('"','""')+'"';
+ const csv="Filename,Title,Keywords,Category,Releases\n"+
+  [filename,$("title").value,$("keywords").value,$("category").value,""].map(esc).join(",");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="adobe-stock.csv"; a.click();
+};
+</script>
+</body>
+</html>

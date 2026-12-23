@@ -5,67 +5,150 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AS Video Maker</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f4f6fb;margin:0;padding:16px;color:#17203a}
-.card{max-width:560px;margin:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px #0001}
-h1{font-size:24px;margin:0 0 4px}.sub{color:#667}
-label{font-weight:700;display:block;margin:14px 0 6px}
-input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd;border-radius:12px;font-size:16px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-button{width:100%;padding:15px;border:0;border-radius:14px;background:#1463ff;color:#fff;font-size:17px;font-weight:800;margin-top:16px}
-button:disabled{background:#9db9ea}.alt{background:#eef3ff;color:#1463ff}
-video{width:100%;border-radius:14px;background:#000;margin-top:14px;display:none}
-#status{margin-top:12px;color:#445;white-space:pre-wrap}small{color:#778}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#f6f7fb;margin:0;color:#141a2e}
+.wrap{max-width:560px;margin:auto;padding:16px 14px 30px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+h1{font-size:24px;margin:0;line-height:1.15}
+h1 span{color:#7c3aed;display:block}
+.sub{color:#555;font-size:14px;margin-top:3px}
+.ready{margin-left:auto;border:1.5px solid #e3e6f2;background:#fff;border-radius:13px;padding:7px 10px;font-size:12px;font-weight:700;display:flex;gap:7px;align-items:center;flex:none}
+.ready b{background:#5b21b6;color:#fff;border-radius:7px;padding:4px 7px}
+.banner{margin-top:16px;border-radius:18px;padding:18px;background:linear-gradient(100deg,#ede9fe,#dbeafe);position:relative;overflow:hidden}
+.banner h2{margin:0;font-size:21px}
+.banner p{margin:5px 0 0;color:#444;font-size:14px}
+.banner .chart{position:absolute;right:14px;bottom:8px;font-size:38px}
+.card{background:#fff;border:1.5px solid #e7eaf3;border-radius:18px;padding:16px;margin-top:14px}
+.cardhead{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;margin-bottom:12px}
+.icon{background:#7c3aed;color:#fff;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.count{margin-left:auto;color:#888;font-size:13px;font-weight:600}
+textarea,input,select{width:100%;padding:13px;border:1.5px solid #dde3f0;border-radius:13px;font-size:15px;background:#fff;font-family:inherit}
+textarea{resize:vertical}
+.random{float:right;margin-top:8px;border:1.5px solid #dde3f0;background:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.clear{clear:both}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field label{font-size:12px;color:#666;display:block;margin-bottom:5px}
+.field select{padding:11px 8px;font-size:14px;font-weight:600}
+#go{width:100%;padding:17px;border:0;border-radius:15px;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;font-size:18px;font-weight:800;margin-top:16px;cursor:pointer}
+#go:disabled{opacity:.5}
+.badge{margin-left:auto;background:#e8f7ee;color:#14804a;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800}
+.badge.purple{background:#ede9fe;color:#6d28d9}
+.preview{border-radius:15px;overflow:hidden;background:linear-gradient(135deg,#312e5f,#8a5a2b);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
+.preview .play{font-size:54px;display:block}
+video{width:100%;border-radius:15px;background:#000;display:none}
+.lbl{font-size:13px;color:#666;margin:14px 0 6px}
+#title{border:0;padding:0;font-size:17px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#eef2ff;color:#334;padding:6px 11px;border-radius:99px;font-size:13px}
+.check{background:#e8f7ee;border:1.5px solid #bfe8cf;border-radius:13px;padding:13px;margin-top:14px;font-weight:700;font-size:14px}
+.dl{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:14px}
+.dl button{padding:15px 10px;border-radius:15px;font-size:16px;font-weight:800;cursor:pointer;text-align:left}
+#dlVideo{background:#0b2a6b;color:#fff;border:0}
+#dlCsv{background:#fff;color:#14804a;border:1.5px solid #57b97e}
+.dl small{display:block;font-weight:600;font-size:12px;opacity:.85;margin-top:2px}
+.foot{text-align:center;color:#666;font-size:13px;margin-top:16px}
+details{margin-top:14px;background:#fff;border:1.5px solid #e7eaf3;border-radius:18px;padding:14px 16px}
+summary{font-weight:800;cursor:pointer}
+details label{font-weight:700;display:block;margin:13px 0 6px;font-size:14px}
+details small{color:#778}
+#status{margin-top:12px;color:#445;white-space:pre-wrap;font-size:14px}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>AS Video AI Maker</h1>
-<div class="sub">Make short videos with AI</div>
+<div class="wrap">
 
-<label>API Key OpenRouter</label>
-<input id="key" type="password" placeholder="sk-or-v1-...">
-<small>Ambil di openrouter.ai/keys. Tersimpan hanya di browser ini.</small>
+<div class="top">
+<div class="logo">▶</div>
+<div>
+<h1>AS Video <span>Maker</span></h1>
+<div class="sub">Buat video pendek untuk Adobe Stock</div>
+</div>
+<div class="ready"><b>A</b> Adobe Stock<br>Ready</div>
+</div>
 
+<div class="banner">
+<h2>✨ Siap Jual di Adobe Stock</h2>
+<p>Video 1080p • Bebas royalti • Siap upload</p>
+<div class="chart">📈</div>
+</div>
+
+<details>
+<summary>⚙️ Pengaturan API &amp; Model</summary>
 <label>Model AI</label>
 <select id="model"></select>
 <small id="modelInfo"></small>
+<label>API Key OpenRouter</label>
+<input id="key" type="password" placeholder="sk-or-v1-...">
+<small>Tersimpan hanya di browser ini.</small>
+</details>
 
-<label>Ide video (bahasa Inggris)</label>
-<textarea id="idea" rows="3">orange cat sleeping by a window while rain falls outside</textarea>
+<div class="card">
+<div class="cardhead"><span class="icon">💡</span> Ide Video <span class="count" id="count">0/200</span></div>
+<textarea id="idea" rows="3" maxlength="200">orange cat sleeping peacefully by a rainy window indoors, warm cozy light</textarea>
+<button class="random" id="random">🎲 Acak Ide</button>
+<div class="clear"></div>
 
-<label>Gaya kamera</label>
+<div class="grid3">
+<div class="field"><label>🕐 Durasi</label><select id="duration"></select></div>
+<div class="field"><label>📱 Rasio</label>
+<select id="ratio">
+<option value="16:9">16:9 (Landscape)</option>
+<option value="9:16">9:16 (Vertikal)</option>
+<option value="1:1">1:1 (Kotak)</option>
+</select></div>
+<div class="field"><label>✨ Gaya</label>
 <select id="style">
-<option value="slow cinematic camera movement, photorealistic, natural light, no text, no watermark, no logo">Sinematik realistis</option>
-<option value="static tripod shot, photorealistic, natural light, no text, no watermark, no logo">Diam / tripod</option>
+<option value="photorealistic, natural light, slow cinematic camera movement, no text, no watermark, no logo">Realistis</option>
+<option value="photorealistic, static tripod shot, natural light, no text, no watermark, no logo">Diam</option>
 <option value="aerial drone shot, photorealistic, golden hour, no text, no watermark, no logo">Drone</option>
 <option value="close-up macro shot, shallow depth of field, photorealistic, no text, no watermark, no logo">Close-up</option>
-</select>
-
-<div class="row">
-<div><label>Durasi (detik)</label><select id="duration"></select></div>
-<div><label>Rasio</label><select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+</select></div>
 </div>
 
-<label>Kategori Adobe Stock</label>
+<button id="go">✨ Generate Video</button>
+<div id="status"></div>
+</div>
+
+<div class="card">
+<div class="cardhead">▶ Pratinjau Video <span class="badge" id="state">Belum Dibuat</span></div>
+<div class="preview" id="placeholder"><div><span class="play">▶️</span>Video hasil generate muncul di sini</div></div>
+<video id="preview" controls playsinline></video>
+</div>
+
+<div class="card">
+<div class="cardhead">📄 Hasil untuk Adobe Stock <span class="badge purple">✨ AI Generated</span></div>
+
+<div class="lbl">Judul (Bahasa Inggris)</div>
+<input id="title">
+
+<div class="lbl">Kata Kunci</div>
+<div class="chips" id="chips"></div>
+<textarea id="keywords" rows="2" style="margin-top:10px"></textarea>
+
+<div class="grid2" style="margin-top:6px">
+<div class="field"><label>Kategori</label>
 <select id="category">
 <option>Animals</option><option>Business</option><option>Food</option>
 <option>Landscape</option><option>Lifestyle</option><option>Nature</option>
 <option>People</option><option>Technology</option><option>Travel</option>
-</select>
+</select></div>
+<div class="field"><label>Tipe Lisensi</label>
+<select><option>Royalti Bebas</option></select></div>
+</div>
 
-<button id="go">Generate Video</button>
-<div id="status"></div>
-<video id="preview" controls playsinline></video>
+<div class="check"><input type="checkbox" checked disabled> Created using generative AI tools</div>
+<label style="display:block;margin-top:12px;font-weight:600;font-size:14px">
+<input type="checkbox" id="fictional"> People and Property are fictional</label>
 
-<label>Judul (Inggris)</label>
-<input id="title">
-<label>Kata kunci</label>
-<textarea id="keywords" rows="3"></textarea>
-<label><input type="checkbox" checked disabled style="width:auto"> Created using generative AI tools</label>
-<label><input id="fictional" type="checkbox" style="width:auto"> People and Property are fictional</label>
+<div class="dl">
+<button id="dlVideo">⬇ Download Video<small>MP4 • 1080p</small></button>
+<button id="dlCsv">⬇ Download CSV<small>Judul, Keyword, Kategori</small></button>
+</div>
+</div>
 
-<button class="alt" id="dlVideo">Download Video</button>
-<button class="alt" id="dlCsv">Download CSV Keterangan</button>
+<div class="foot">Video siap diunggah ke Adobe Stock • Format MP4 ✓</div>
 </div>
 
 <script>
@@ -77,77 +160,77 @@ const MODELS=[
  {id:"google/veo-3.1",name:"Veo 3.1 — kualitas final",price:0.20,durations:[4,6,8]},
  {id:"bytedance/seedance-2.6",name:"Seedance 2.6 — terbaru, premium",price:0.2527,durations:[5,10,15]}
 ];
+const IDEAS=[
+ "orange cat sleeping peacefully by a rainy window indoors, warm cozy light",
+ "aerial view of rice terraces at sunrise with morning fog",
+ "fresh coffee being poured into a cup on a wooden table, steam rising",
+ "ocean waves crashing on a tropical beach at golden hour",
+ "woman working on a laptop in a bright modern cafe",
+ "rain drops falling on green leaves in a forest, macro shot",
+ "busy city street at night with neon lights and traffic trails",
+ "hot air balloons flying over mountains at sunrise"
+];
 let blobUrl="",filename="";
-
 $("model").innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m.name}</option>`).join("");
 function syncModel(){
  const m=MODELS[$("model").value];
- $("duration").innerHTML=m.durations.map(d=>`<option>${d}</option>`).join("");
+ $("duration").innerHTML=m.durations.map(d=>`<option value="${d}">${d} Detik</option>`).join("");
  $("modelInfo").textContent=m.id+" · 1080p tanpa suara · sekitar $"+m.price+"/detik";
 }
 $("model").onchange=syncModel; syncModel();
-
 $("key").value=localStorage.getItem("or_key")||"";
 $("key").onchange=()=>localStorage.setItem("or_key",$("key").value.trim());
-
 function makeMeta(){
+ $("count").textContent=$("idea").value.length+"/200";
  const words=[...new Set($("idea").value.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(/\s+/).filter(w=>w.length>2))];
  $("title").value=$("idea").value.trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,180);
- $("keywords").value=[...words,"stock video","background","cinematic","photorealistic","ai generated","footage","scene","motion"].slice(0,35).join(", ");
+ const kw=[...words,"stock video","background","cinematic","photorealistic","ai generated","footage","scene","motion"].slice(0,20);
+ $("keywords").value=kw.join(", ");
+ $("chips").innerHTML=kw.map(k=>`<span class="chip">${k}</span>`).join("");
 }
 $("idea").oninput=makeMeta; makeMeta();
-
+$("random").onclick=()=>{$("idea").value=IDEAS[Math.floor(Math.random()*IDEAS.length)];makeMeta()};
 $("go").onclick=async()=>{
- const key=$("key").value.trim(), m=MODELS[$("model").value], dur=Number($("duration").value);
- if(!key) return alert("Isi API key OpenRouter dulu");
+ const key=$("key").value.trim(),m=MODELS[$("model").value],dur=Number($("duration").value);
+ if(!key) return alert("Buka Pengaturan, isi API key OpenRouter dulu");
  if(!confirm(`Generate ${dur} detik pakai ${m.name}, biaya sekitar $${(dur*m.price).toFixed(2)}. Lanjut?`)) return;
- $("go").disabled=true; $("status").textContent="Mengirim ke OpenRouter...";
+ $("go").disabled=true;$("state").textContent="Memproses...";
+ $("status").textContent="⏳ Mengirim ke OpenRouter...";
  const H={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
  try{
-  let r=await fetch("https://openrouter.ai/api/v1/videos",{
-   method:"POST",headers:H,
-   body:JSON.stringify({
-    model:m.id,
-    prompt:$("idea").value.trim()+", "+$("style").value,
-    duration:dur,resolution:"1080p",
-    aspect_ratio:$("ratio").value,generate_audio:false
-   })});
-  let job=await r.json();
-  if(!r.ok) throw new Error(JSON.stringify(job));
+  let r=await fetch("https://openrouter.ai/api/v1/videos",{method:"POST",headers:H,
+   body:JSON.stringify({model:m.id,prompt:$("idea").value.trim()+", "+$("style").value,
+   duration:dur,resolution:"1080p",aspect_ratio:$("ratio").value,generate_audio:false})});
+  let job=await r.json(); if(!r.ok) throw new Error(JSON.stringify(job));
   while(true){
    await new Promise(s=>setTimeout(s,10000));
-   let s=await fetch(job.polling_url,{headers:H});
-   let st=await s.json();
-   $("status").textContent="Status: "+st.status+" (biasanya 1-3 menit)";
+   let st=await (await fetch(job.polling_url,{headers:H})).json();
+   $("status").textContent="⏳ Status: "+st.status+" (biasanya 1-3 menit)";
    if(st.status==="completed"){job=st;break}
-   if(["failed","cancelled","expired"].includes(st.status))
-    throw new Error(JSON.stringify(st.error||st));
+   if(["failed","cancelled","expired"].includes(st.status)) throw new Error(JSON.stringify(st.error||st));
   }
   let c=await fetch(`https://openrouter.ai/api/v1/videos/${job.id}/content?index=0`,{headers:H});
   if(!c.ok) throw new Error("Download hasil gagal: "+c.status);
   blobUrl=URL.createObjectURL(await c.blob());
   filename="ai-video-"+Date.now()+".mp4";
-  $("preview").src=blobUrl; $("preview").style.display="block";
+  $("placeholder").style.display="none";
+  $("preview").src=blobUrl;$("preview").style.display="block";
+  $("state").textContent="● Berhasil Dibuat";
   makeMeta();
-  $("status").textContent="Selesai. Biaya asli: $"+(job.usage?.cost??"?")+". Cek videonya, kalau bagus download video + CSV.";
- }catch(e){$("status").textContent="Error: "+e.message}
+  $("status").textContent="✅ Selesai. Biaya asli: $"+(job.usage?.cost??"?");
+ }catch(e){$("status").textContent="❌ Error: "+e.message;$("state").textContent="Gagal"}
  $("go").disabled=false;
 };
-
-$("dlVideo").onclick=()=>{
- if(!blobUrl) return alert("Generate dulu");
- const a=document.createElement("a");
- a.href=blobUrl; a.download=filename; a.click();
-};
+$("dlVideo").onclick=()=>{if(!blobUrl)return alert("Generate dulu");
+ const a=document.createElement("a");a.href=blobUrl;a.download=filename;a.click()};
 $("dlCsv").onclick=()=>{
- if(!filename) filename="ai-video-"+Date.now()+".mp4";
+ if(!filename)filename="ai-video-"+Date.now()+".mp4";
  const esc=v=>'"'+v.replaceAll('"','""')+'"';
  const csv="Filename,Title,Keywords,Category,Releases\n"+
   [filename,$("title").value,$("keywords").value,$("category").value,""].map(esc).join(",");
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
- a.download="adobe-stock.csv"; a.click();
-};
+ a.download="adobe-stock.csv";a.click()};
 </script>
 </body>
 </html>

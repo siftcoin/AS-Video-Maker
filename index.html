@@ -57,7 +57,6 @@ summary{font-weight:800;cursor:pointer}
 details label{font-weight:700;display:block;margin:13px 0 6px;font-size:14px}
 details small{color:#778}
 #status{margin-top:12px;color:#445;white-space:pre-wrap;font-size:14px}
-/* ===== TAMBAHAN MENU FOTO ===== */
 #pgo{width:100%;padding:17px;border:0;border-radius:15px;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;font-size:18px;font-weight:800;margin-top:16px;cursor:pointer}
 #pgo:disabled{opacity:.5}
 img.foto{width:100%;border-radius:15px;display:none;margin-top:10px}
@@ -147,8 +146,6 @@ img.foto{width:100%;border-radius:15px;display:none;margin-top:10px}
 <button id="dlCsv">⬇ Download CSV<small>Judul, Keyword, Kategori</small></button>
 </div>
 </div>
-
-<!-- ===== TAMBAHAN MENU FOTO ===== -->
 <div class="card">
 <div class="cardhead"><span class="icon">📸</span> Edit Foto Jadi Pro <span class="badge purple">✨ AI</span></div>
 <div class="lbl">Model AI Foto</div>
@@ -161,34 +158,11 @@ img.foto{width:100%;border-radius:15px;display:none;margin-top:10px}
 <div class="lbl">Upload Foto</div>
 <input type="file" accept="image/*" id="pfile">
 <img class="foto" id="ppreview">
-<div class="grid2" style="margin-top:14px">
-<div class="field"><label>Jenis foto</label>
-<select id="pjenis">
-<option value="rambutan">Buah di pohon</option>
-<option value="tanaman">Tanaman / bunga</option>
-<option value="orang">Orang / portrait</option>
-<option value="produk">Produk jualan</option>
-<option value="makanan">Makanan</option>
-<option value="tempat">Pemandangan</option>
-<option value="umum">Umum</option>
-</select></div>
-<div class="field"><label>Cahaya</label>
-<select id="pcahaya">
-<option value="soft morning sunlight">Pagi lembut</option>
-<option value="golden hour warm light">Golden hour</option>
-<option value="soft diffused daylight">Siang lembut</option>
-<option value="clean studio softbox lighting">Studio</option>
-</select></div>
-</div>
-<div class="lbl">Prompt Foto (bisa diedit)</div>
-<textarea id="pprompt" rows="6"></textarea>
 <button id="pgo">✨ Edit Foto Sekarang</button>
 <div id="pstatus"></div>
 <img class="foto" id="phasil">
 <button id="dlFoto">⬇ Download Foto<small>JPG • Resolusi tinggi</small></button>
 </div>
-<!-- ===== AKHIR TAMBAHAN ===== -->
-
 <div class="foot">Video siap diunggah ke Adobe Stock • Format MP4 ✓</div>
 </div>
 <script>
@@ -317,30 +291,15 @@ $("dlCsv").onclick=()=>{
  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
  a.download="adobe-stock.csv";a.click()};
 
-/* ===== TAMBAHAN MENU FOTO ===== */
-const DETAIL={
- rambutan:"Make every fruit sharp and detailed: individual hair-like spines clearly visible, ripe red and orange skin with natural fresh gloss, deep green leaves with visible veins. Shallow depth of field, nearest fruit clusters in sharp focus, background softly blurred. Professional orchard photography.",
- tanaman:"Professional macro nature photography with a 100mm macro lens. Visible leaf veins, natural leaf texture, delicate flower petals with realistic detail, fresh natural green tones, creamy bokeh background, remove concrete and dirt from the background. Calm botanical photography.",
- orang:"Keep the exact same face and identity. Natural skin texture with visible pores, realistic eyes with natural catchlights, individual hair strands, no makeup added, no beauty filter, no plastic skin.",
- produk:"Studio product photography, clean seamless background, softbox reflections, crisp label text exactly as the original, commercial advertising quality.",
- makanan:"Professional food photography, fresh and appetizing, natural steam, glistening texture, warm appetizing light, restaurant menu quality.",
- tempat:"Professional travel photography, clear atmosphere, detailed textures, no people added.",
- umum:"Natural textures, clean details, true-to-life colors, sharp focus on the main subject, smooth background bokeh."
-};
+const PROMPT_FOTO=
+`First analyze this photo yourself: identify the main subject, what type of photo it is (fruit on tree, plant, person, product, food, landscape, or other), and what lighting would suit it best. Then recreate this exact photo as a professional photograph shot on a full-frame camera, using the lens, lighting, and photography style that fit that subject type.
+
+Keep the exact same composition, subject, position, and objects. Do not add, remove, or move the main subject. If there is a person, keep the exact same face and identity, natural skin texture with visible pores, no beauty filter. If there is a product, keep the label text exactly as the original.
+
+Make every detail sharp and realistic: natural textures, visible fine detail on the main subject, gentle shadows, balanced dynamic range, rich but natural colors, shallow depth of field with a smooth blurred background. Clean up the background: remove fences, concrete, dirt and distracting objects. Recover any blown-out white sky into a soft pale blue sky. Suitable for commercial stock photography.
+
+No oversaturation, no HDR look, no plastic or CGI look, no cartoon look, no distorted shapes, no extra objects, no text added, no watermark.`;
 let fotoBase64="",fotoHasil="";
-function buatPromptFoto(){
- $("pprompt").value=
-`Recreate this exact photo as a professional photograph shot on a full-frame camera. Keep the exact same composition, subject, position, and objects. Do not add, remove, or move the main subject.
-
-${DETAIL[$("pjenis").value]}
-
-Lighting: ${$("pcahaya").value}, gentle shadows, balanced dynamic range, rich but natural colors. Clean up the background: remove fences, concrete, dirt and distracting objects. Recover any blown-out white sky into a soft pale blue sky. Suitable for commercial stock photography.
-
-No oversaturation, no HDR look, no plastic or CGI look, no cartoon look, no distorted shapes, no extra objects, no text, no watermark.`;
-}
-$("pjenis").onchange=buatPromptFoto;
-$("pcahaya").onchange=buatPromptFoto;
-buatPromptFoto();
 $("pfile").onchange=e=>{
  const reader=new FileReader();
  reader.onload=()=>{
@@ -363,7 +322,7 @@ $("pgo").onclick=async()=>{
     model:$("pmodel").value,
     modalities:["image","text"],
     messages:[{role:"user",content:[
-     {type:"text",text:$("pprompt").value},
+     {type:"text",text:PROMPT_FOTO},
      {type:"image_url",image_url:{url:fotoBase64}}
     ]}]
    })});
@@ -381,7 +340,6 @@ $("dlFoto").onclick=()=>{
  if(!fotoHasil) return alert("Edit foto dulu");
  const a=document.createElement("a");a.href=fotoHasil;a.download="ai-photo-"+Date.now()+".jpg";a.click();
 };
-/* ===== AKHIR TAMBAHAN ===== */
 </script>
 </body>
 </html>

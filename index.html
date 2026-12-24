@@ -158,6 +158,8 @@ img.foto{width:100%;border-radius:15px;display:none;margin-top:10px}
 <div class="lbl">Upload Foto</div>
 <input type="file" accept="image/*" id="pfile">
 <img class="foto" id="ppreview">
+<div class="lbl">Prompt Foto (bisa diedit)</div>
+<textarea id="pprompt" rows="6"></textarea>
 <button id="pgo">✨ Edit Foto Sekarang</button>
 <div id="pstatus"></div>
 <img class="foto" id="phasil">
@@ -291,7 +293,7 @@ $("dlCsv").onclick=()=>{
  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
  a.download="adobe-stock.csv";a.click()};
 
-const PROMPT_FOTO=
+$("pprompt").value=
 `First analyze this photo yourself: identify the main subject, what type of photo it is (fruit on tree, plant, person, product, food, landscape, or other), and what lighting would suit it best. Then recreate this exact photo as a professional photograph shot on a full-frame camera, using the lens, lighting, and photography style that fit that subject type.
 
 Keep the exact same composition, subject, position, and objects. Do not add, remove, or move the main subject. If there is a person, keep the exact same face and identity, natural skin texture with visible pores, no beauty filter. If there is a product, keep the label text exactly as the original.
@@ -322,7 +324,7 @@ $("pgo").onclick=async()=>{
     model:$("pmodel").value,
     modalities:["image","text"],
     messages:[{role:"user",content:[
-     {type:"text",text:PROMPT_FOTO},
+     {type:"text",text:$("pprompt").value},
      {type:"image_url",image_url:{url:fotoBase64}}
     ]}]
    })});

@@ -322,7 +322,7 @@ $("pgo").onclick=async()=>{
    headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
    body:JSON.stringify({
     model:$("pmodel").value,
-    modalities:["image","text"],
+    modalities:$("pmodel").value.includes("gemini")?["image","text"]:["image"],
     messages:[{role:"user",content:[
      {type:"text",text:$("pprompt").value},
      {type:"image_url",image_url:{url:fotoBase64}}
